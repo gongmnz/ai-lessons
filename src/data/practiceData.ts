@@ -3,42 +3,42 @@ import type { LessonPractice } from '../types/course';
 export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
   '00-course-setup': {
     summary:
-      'Prepara tu entorno local o en GitHub Codespaces con Python, Azure AI Foundry y las credenciales necesarias para ejecutar los agentes.',
+      'Prepara tu entorno local o en GitHub Codespaces con Python 3.12+, Microsoft Foundry, az login (incluso con cuentas personales) y las variables .env necesarias.',
     lab: {
       type: 'builder',
       title: 'Configurador Interactivo de Entorno (.env)',
       description:
-        'Selecciona los componentes que vas a utilizar en tu entorno de desarrollo para generar tu archivo .env y lista de verificación.',
-      outputHeader: '# Archivo .env generado para el curso\n',
+        'Selecciona los componentes que vas a utilizar en tu entorno de desarrollo para generar tu archivo .env actualizado para Microsoft Foundry y MAF 1.26.',
+      outputHeader: '# Archivo .env generado para el curso (sin claves API para Foundry)\n',
       evaluationHint:
-        'Asegúrate de incluir el endpoint del proyecto y nunca subir tu archivo .env real a GitHub.',
+        'Asegúrate de iniciar sesión con az login en la misma suscripción de tu proyecto Foundry y nunca subir tu archivo .env real a GitHub.',
       options: [
         {
           id: 'foundry',
           label: 'Microsoft Foundry Project Endpoint',
-          detail: 'Necesario para conectar con los modelos y el Agent Service V2.',
-          snippet: 'PROJECT_ENDPOINT="https://tu-recurso.services.ai.azure.com/api/projects/tu-proyecto"',
+          detail: 'Necesario para conectar con los modelos y la Responses API vía FoundryChatClient.',
+          snippet: 'AZURE_AI_PROJECT_ENDPOINT="https://tu-cuenta.services.ai.azure.com/api/projects/tu-proyecto"',
           defaultSelected: true,
         },
         {
           id: 'model',
-          label: 'Modelo de Despliegue (GPT-4o / Mini)',
-          detail: 'Define el nombre del deployment del modelo LLM en Foundry.',
-          snippet: 'MODEL_DEPLOYMENT_NAME="gpt-4o-mini"',
+          label: 'Modelo de Despliegue (gpt-5-mini)',
+          detail: 'Define el nombre del deployment no obsoleto en Foundry (soporta Responses API).',
+          snippet: 'AZURE_AI_MODEL_DEPLOYMENT_NAME="gpt-5-mini"',
           defaultSelected: true,
         },
         {
-          id: 'github-models',
-          label: 'GitHub Models (Token gratuito)',
-          detail: 'Alternativa gratuita para experimentar sin suscripción de Azure.',
-          snippet: 'GITHUB_TOKEN="ghp_tu_token_personal_aqui"',
+          id: 'tenant',
+          label: 'AZURE_TENANT_ID (Cuentas personales / Multi-tenant)',
+          detail: 'Opcional: fija AzureCliCredential al directorio del proyecto Foundry.',
+          snippet: 'AZURE_TENANT_ID="<id-de-tu-tenant>"',
           defaultSelected: false,
         },
         {
           id: 'search',
-          label: 'Azure AI Search (para Agentic RAG)',
-          detail: 'Requerido en la Lección 05 para búsquedas vectoriales e híbridas.',
-          snippet: 'AZURE_SEARCH_ENDPOINT="https://tu-buscador.search.windows.net"\nAZURE_SEARCH_INDEX="agentes-docs"',
+          label: 'Azure AI Search (Opcional para Lección 16)',
+          detail: 'Requiere endpoint y clave de consulta de solo lectura para consultar un índice existente.',
+          snippet: 'AZURE_SEARCH_SERVICE_ENDPOINT="https://tu-buscador.search.windows.net"\nAZURE_SEARCH_API_KEY="<tu-query-key>"\nAZURE_SEARCH_INDEX_NAME="contoso-policies"',
           defaultSelected: false,
         },
       ],
@@ -54,7 +54,7 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
         ],
         correctIndex: 0,
         explanation:
-          'Los entornos virtuales y Codespaces garantizan versiones compatibles de Python y paquetes como agent-framework sin contaminar tu sistema.',
+          'Los entornos virtuales y Codespaces garantizan versiones compatibles de Python (3.12+) y paquetes como agent-framework-core sin contaminar tu sistema.',
       },
       {
         id: 'q00-2',
@@ -62,7 +62,19 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
         options: ['README.md', 'requirements.txt', '.env'],
         correctIndex: 2,
         explanation:
-          'El archivo .env contiene claves API y endpoints privados que nunca deben publicarse en un repositorio.',
+          'El archivo .env contiene endpoints y posibles claves privadas que nunca deben publicarse en un repositorio.',
+      },
+      {
+        id: 'q00-3',
+        question: '¿Cómo se autentican los notebooks de Microsoft Foundry con una cuenta personal de Azure?',
+        options: [
+          'Iniciando sesión con az login (AzureCliCredential) y el rol Foundry User en el proyecto, fijando AZURE_TENANT_ID si hay varios directorios',
+          'Usando un token gratuito de GitHub Models',
+          'No es posible usar cuentas personales en Microsoft Foundry',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El curso usa autenticación sin claves vía az login y AzureCliCredential (compatible con cuentas personales y AZURE_TENANT_ID); GitHub Models fue retirado en julio de 2026.',
       },
     ],
   },
@@ -164,42 +176,42 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
 
   '02-explore-agentic-frameworks': {
     summary:
-      'Explora Microsoft Agent Framework (MAF), Azure AI Foundry Agent Service y cómo elegir el marco adecuado según tu caso de uso.',
+      'Explora Microsoft Agent Framework (MAF), Microsoft Foundry Agent Service, los tipos de agentes de Microsoft (declarativos, de indicaciones, hospedados) y el entorno Copilot harness.',
     lab: {
       type: 'builder',
-      title: 'Selector de Arquitectura de Framework Agéntico',
+      title: 'Selector de Arquitectura de Agentes en Microsoft',
       description:
-        'Activa las capacidades que necesita tu proyecto para obtener la recomendación de stack en Microsoft Agent Framework.',
-      outputHeader: '// Configuración recomendada del Framework\n',
+        'Activa las capacidades que necesita tu proyecto para obtener la configuración recomendada entre MAF, agentes de indicaciones y agentes hospedados.',
+      outputHeader: '// Configuración recomendada del Stack de Agentes\n',
       evaluationHint:
-        'Combina Microsoft Agent Framework con Foundry Agent Service para obtener observabilidad, herramientas OpenAPI y escalado administrado.',
+        'Regla general: si quieres que Microsoft ejecute la orquestación, usa un agente declarativo o de indicaciones; si necesitas controlar tu propio framework, estado o middleware, usa MAF en un agente hospedado.',
       options: [
         {
           id: 'maf-core',
-          label: 'Orquestación Python / .NET (MAF)',
-          detail: 'SDK unificado para crear agentes individuales y flujos de trabajo.',
-          snippet: 'from agent_framework import ChatAgent\nfrom agent_framework.azure import AzureAIAgentClient',
+          label: 'Orquestación en código (MAF + FoundryChatClient)',
+          detail: 'SDK unificado para crear agentes individuales y flujos de trabajo con AzureCliCredential.',
+          snippet: 'from agent_framework.foundry import FoundryChatClient\nfrom azure.identity import AzureCliCredential',
           defaultSelected: true,
         },
         {
-          id: 'foundry-v2',
-          label: 'Microsoft Foundry Agent Service V2',
-          detail: 'Ejecución administrada con hilos persistentes, estado y seguridad empresarial.',
-          snippet: 'client = AzureAIAgentClient(project_endpoint=os.environ["PROJECT_ENDPOINT"])',
+          id: 'prompt-agent',
+          label: 'Agente de Indicaciones en Foundry (Prompt Agent)',
+          detail: 'Configuración versionada en Foundry donde la plataforma ejecuta la orquestación vía Responses API.',
+          snippet: 'client = FoundryChatClient(project_endpoint=os.environ["AZURE_AI_PROJECT_ENDPOINT"], model=os.environ["AZURE_AI_MODEL_DEPLOYMENT_NAME"], credential=AzureCliCredential())',
           defaultSelected: true,
         },
         {
-          id: 'multi-provider',
-          label: 'Modelos Heterogéneos (OpenAI, Mistral, Llama)',
-          detail: 'Cambia de proveedor sin reescribir la lógica del agente.',
-          snippet: 'model_deployment = os.environ["MODEL_DEPLOYMENT_NAME"] # soporta GPT-4o, Llama, Mistral',
+          id: 'copilot-harness',
+          label: 'Microsoft Copilot Harness (Vista previa)',
+          detail: 'Entorno de ejecución opcional para agentes de indicaciones con espacio de trabajo aislado, shell y SKILL.md.',
+          snippet: '# Opcional (solo vista previa, no recomendado para producción):\n# Ver code_samples/02-foundry-harness-agent.py (requiere conversación explícita)',
           defaultSelected: false,
         },
         {
           id: 'observability',
           label: 'Trazabilidad OpenTelemetry integrada',
-          detail: 'Inspecciona cada llamada a herramienta, latencia y consumo de tokens.',
-          snippet: 'enable_telemetry = True  # Exporta trazas a Azure Monitor / Aspire',
+          detail: 'Inspecciona cada llamada a herramienta, latencia y consumo de tokens en Microsoft Foundry.',
+          snippet: 'from agent_framework.observability import get_tracer\ntracer = get_tracer()  # Exporta trazas a Azure Monitor / Foundry',
           defaultSelected: false,
         },
       ],
@@ -209,21 +221,49 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
         id: 'q02-1',
         question: '¿Qué ventaja principal aporta un Framework Agéntico frente a llamar directamente a la API del LLM?',
         options: [
-          'Gestiona bucles de herramientas, memoria, observabilidad y colaboración multi-agente',
+          'Gestiona bucles de herramientas, sesiones, observabilidad y colaboración multi-agente',
           'Elimina por completo el costo de los tokens',
           'Reemplaza la necesidad de definir instrucciones del sistema',
         ],
         correctIndex: 0,
         explanation:
-          'Los frameworks encapsulan la fontanería repetitiva (tool loop, estado, trazas, multi-agente) para que te enfoques en la lógica de negocio.',
+          'Los frameworks encapsulan la fontanería repetitiva (tool loop, sesiones, trazas, multi-agente) para que te enfoques en la lógica de negocio.',
       },
       {
         id: 'q02-2',
-        question: '¿Qué lenguajes soporta principalmente el Microsoft Agent Framework en este curso?',
-        options: ['Python y .NET (C#)', 'Solo Rust', 'PHP y Ruby'],
+        question: '¿Microsoft Copilot harness es un nuevo tipo de agente independiente?',
+        options: [
+          'No. Es una opción de entorno de ejecución (runtime); un agente de indicaciones de Foundry sigue siendo un agente de indicaciones',
+          'Sí, reemplaza por completo a los agentes hospedados en producción',
+          'Solo sirve para traducir archivos Markdown',
+        ],
         correctIndex: 0,
         explanation:
-          'Todas las lecciones prácticas del repositorio incluyen ejemplos en Python y muchos también en .NET (C#).',
+          'El harness es un motor de ejecución opcional en vista previa que rodea al modelo en un agente de indicaciones, no un tipo de agente distinto.',
+      },
+      {
+        id: 'q02-3',
+        question: '¿Qué tipo de agente de Foundry implementa tu propio código de Microsoft Agent Framework en un contenedor?',
+        options: [
+          'Un agente hospedado (Hosted Agent)',
+          'Un agente declarativo de Microsoft 365',
+          'Un flujo de trabajo declarativo',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Los agentes hospedados ejecutan tu código y framework (MAF o LangGraph) mientras Foundry provee el endpoint, identidad, escalado y observabilidad.',
+      },
+      {
+        id: 'q02-4',
+        question: '¿Qué tipo de agente de Microsoft 365 utiliza el propio orquestador integrado de Copilot?',
+        options: [
+          'Un agente declarativo',
+          'Un agente de motor personalizado fuera de Microsoft 365',
+          'Un servidor MCP local',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Los agentes declarativos añaden instrucciones, conocimiento y acciones sobre el orquestador y los modelos propios de Microsoft 365 Copilot.',
       },
     ],
   },
@@ -715,27 +755,27 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
 
   '11-agentic-protocols': {
     summary:
-      'Conecta agentes y herramientas usando estándares abiertos: MCP (Model Context Protocol), A2A (Agent-to-Agent) y NLWeb.',
+      'Conecta agentes y herramientas usando estándares abiertos: MCP (SDK 2.x con MCPServer y Streamable HTTP), A2A (Agent-to-Agent) y NLWeb.',
     lab: {
       type: 'builder',
-      title: 'Explorador de Protocolos Agénticos (MCP, A2A, NLWeb)',
+      title: 'Explorador de Protocolos Agénticos (MCP 2.x, A2A, NLWeb)',
       description:
         'Selecciona los protocolos que quieres inspeccionar para ver su formato de mensaje y propósito arquitectónico.',
       outputHeader: '// Especificación de Protocolos Seleccionados\n',
       evaluationHint:
-        'MCP conecta Agente ↔ Herramientas/Datos; A2A conecta Agente ↔ Agente; NLWeb expone sitios web en lenguaje natural.',
+        'MCP (SDK 2.x) conecta Agente ↔ Herramientas/Datos vía Streamable HTTP con progreso y elicitación; A2A conecta Agente ↔ Agente (local en proceso o remoto con dependencias opcionales); NLWeb expone sitios web en lenguaje natural.',
       options: [
         {
           id: 'mcp',
-          label: 'MCP (Model Context Protocol)',
-          detail: 'Estándar tipo "USB-C" para conectar cualquier LLM/Agente con servidores de herramientas y recursos.',
-          snippet: '// MCP (Agente ↔ Herramienta)\n{"jsonrpc": "2.0", "method": "tools/call", "params": {"name": "get_weather", "arguments": {"city": "Lima"}}}',
+          label: 'MCP SDK 2.x (MCPServer + Streamable HTTP)',
+          detail: 'Estándar tipo "USB-C" con progreso en tiempo real y elicitación mediante streamable_http_client.',
+          snippet: '// MCP SDK 2.x (Agente ↔ MCPServer)\n{"jsonrpc": "2.0", "method": "tools/call", "params": {"name": "get_weather", "arguments": {"city": "Lima"}, "_meta": {"progressToken": "req-1"}}}',
           defaultSelected: true,
         },
         {
           id: 'a2a',
           label: 'A2A (Agent-to-Agent Protocol)',
-          detail: 'Permite que agentes de distintos proveedores descubran capacidades (Agent Card) y colaboren.',
+          detail: 'Colaboración en proceso o remota (con requirements-a2a.txt opcional) descubriendo capacidades mediante Agent Card.',
           snippet: '// A2A (Agente ↔ Agente)\n{"agentCard": {"name": "AgenteViajes", "skills": ["flight_search", "hotel_booking"], "auth": "OAuth2"}}',
           defaultSelected: true,
         },
@@ -759,7 +799,7 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
         ],
         correctIndex: 0,
         explanation:
-          'MCP evita escribir integraciones a medida para cada combinación de agente y herramienta.',
+          'MCP evita escribir integraciones a medida para cada combinación de agente y herramienta; en el SDK 2.x usa MCPServer y streamable_http_client.',
       },
     ],
   },
@@ -872,7 +912,7 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
 
   '14-microsoft-agent-framework': {
     summary:
-      'Construye flujos avanzados con Microsoft Agent Framework: Sequential, Concurrent, Handoff, Human-in-the-Loop y Middleware.',
+      'Construye flujos avanzados con Microsoft Agent Framework 1.26: AgentSession, ContextProvider, Sequential, Concurrent, Handoff, Human-in-the-Loop y Middleware.',
     lab: {
       type: 'trace',
       title: 'Orquestación de Workflows en Microsoft Agent Framework',
@@ -932,6 +972,18 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
         explanation:
           'El middleware permite aplicar políticas transversales (auditoría, PII redaction, métricas) de manera limpia y reutilizable.',
       },
+      {
+        id: 'q14-2',
+        question: 'En MAF 1.26, ¿qué componente permite recordar preferencias o hechos a través de distintas sesiones?',
+        options: [
+          'Un ContextProvider con los ganchos before_run y after_run',
+          'Un archivo requirements.txt estático',
+          'Solo el historial en memoria de una única llamada sin sesión',
+        ],
+        correctIndex: 0,
+        explanation:
+          'AgentSession conserva el historial dentro de una conversación (y puede serializarse con to_dict/from_dict), mientras ContextProvider inyecta y extrae memoria persistente entre sesiones distintas.',
+      },
     ],
   },
 
@@ -985,35 +1037,42 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
 
   '16-deploying-scalable-agents': {
     summary:
-      'Despliega agentes escalables en la nube: contenedores, colas asíncronas, manejo de concurrencia y resiliencia ante picos de tráfico.',
+      'Despliega agentes escalables en Microsoft Foundry: enrutamiento de modelos (gpt-6-luna / gpt-5-mini), caché, aprobación humana, puertas de evaluación y smoke tests.',
     lab: {
       type: 'builder',
-      title: 'Arquitecto de Despliegue Escalable en Producción',
+      title: 'Arquitecto de Despliegue Escalable en Microsoft Foundry',
       description:
-        'Selecciona los patrones de infraestructura necesarios para soportar miles de ejecuciones agénticas concurrentes.',
-      outputHeader: '# Arquitectura de Producción Escalable\n',
+        'Selecciona los patrones de producción para escalar costos, latencia, seguridad y validación continua.',
+      outputHeader: '# Configuración de Producción en Microsoft Foundry\n',
       evaluationHint:
-        'Desacoplar las tareas largas mediante colas asíncronas evita timeouts HTTP y permite reintentos seguros.',
+        'Combina enrutamiento por complejidad (AZURE_AI_SMALL_MODEL / AZURE_AI_LARGE_MODEL), aprobación humana en reembolsos y smoke tests con el rol Foundry Agent Consumer.',
       options: [
         {
-          id: 'async-queue',
-          label: 'Colas Asíncronas (Azure Service Bus / Queues)',
-          detail: 'Evita bloquear peticiones HTTP cuando un agente tarda 20–60 segundos.',
-          snippet: 'pattern: "Async Request-Reply + Queue Workers"',
+          id: 'model-routing',
+          label: 'Enrutamiento de Modelos (gpt-6-luna / gpt-5-mini)',
+          detail: 'Deriva consultas simples al nivel económico (gpt-6-luna) y casos complejos al modelo grande.',
+          snippet: 'AZURE_AI_SMALL_MODEL="gpt-6-luna"\nAZURE_AI_LARGE_MODEL="gpt-5-mini"',
           defaultSelected: true,
         },
         {
-          id: 'autoscale',
-          label: 'Auto-escalado en Contenedores (ACA / Kubernetes)',
-          detail: 'Escala réplicas automáticamente según longitud de cola o CPU.',
-          snippet: 'min_replicas: 2\nmax_replicas: 25\nscale_rule: "queue_length > 10"',
+          id: 'human-approval',
+          label: 'Puerta de Aprobación Humana (HITL)',
+          detail: 'Pausa cada reembolso y escala montos sobre el umbral a un revisor humano.',
+          snippet: 'approval_policy: "pause_every_refund_and_escalate_above_threshold"',
           defaultSelected: true,
+        },
+        {
+          id: 'smoke-tests',
+          label: 'Smoke Tests Post-Despliegue (CI/CD)',
+          detail: 'Valida el agente desplegado usando una identidad con rol Foundry Agent Consumer.',
+          snippet: 'rbac_role: "Foundry Agent Consumer" # mínimo privilegio para AI Smoke Test',
+          defaultSelected: false,
         },
         {
           id: 'rate-limit',
-          label: 'Control de Rate Limits y Backoff Exponencial',
-          detail: 'Maneja errores HTTP 429 de los modelos LLM sin perder tareas.',
-          snippet: 'retry_policy: "exponential_backoff(max_retries=5, jitter=True)"',
+          label: 'Caché de Respuestas y Backoff Exponencial',
+          detail: 'Reduce costos en preguntas repetidas y maneja límites HTTP 429.',
+          snippet: 'response_cache: true\nretry_policy: "exponential_backoff(max_retries=5, jitter=True)"',
           defaultSelected: false,
         },
       ],
@@ -1021,15 +1080,27 @@ export const PRACTICE_BY_LESSON: Record<string, LessonPractice> = {
     quiz: [
       {
         id: 'q16-1',
-        question: '¿Por qué es recomendable procesar tareas agénticas largas de forma asíncrona con colas?',
+        question: '¿Por qué es recomendable combinar enrutamiento de modelos y caché de respuestas en producción?',
         options: [
-          'Para evitar timeouts HTTP, suavizar picos de carga y permitir reintentos controlados',
-          'Porque las colas eliminan la necesidad de un LLM',
+          'Para reducir costos y latencia enviando consultas simples a modelos pequeños (como gpt-6-luna) y reutilizando respuestas repetidas',
+          'Porque el caché elimina la necesidad de herramientas',
           'Para reducir la resolución de las imágenes',
         ],
         correctIndex: 0,
         explanation:
-          'Los agentes suelen hacer múltiples llamadas a LLMs y APIs; una arquitectura basada en colas garantiza resiliencia.',
+          'El enrutamiento por complejidad y el caché evitan pagar inferencia de modelos grandes en consultas triviales o repetitivas.',
+      },
+      {
+        id: 'q16-2',
+        question: '¿Qué rol de RBAC debe asignarse a la identidad de CI/CD que ejecuta los smoke tests sobre un agente desplegado?',
+        options: [
+          'Foundry Agent Consumer (mínimo privilegio para invocar agentes)',
+          'Owner global de toda la suscripción',
+          'No se requiere ningún rol ni autenticación',
+        ],
+        correctIndex: 0,
+        explanation:
+          'La guía actualizada de pruebas de humo recomienda asignar Foundry Agent Consumer en lugar del rol de desarrollador Foundry User.',
       },
     ],
   },
